@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Personal Expense Tracker MVP" />
+  <title>Expense Tracker</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #4f46e5;
+      --primary-dark: #4338ca;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --border: #e5e7eb;
+      --radius: 12px;
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    header h1 { margin: 0 0 4px; font-size: 1.75rem; }
+    header p { margin: 0 0 24px; color: var(--muted); }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .summary .label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .summary .value {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-top: 4px;
+      word-break: break-word;
+    }
+
+    .summary .total-card {
+      background: linear-gradient(135deg, var(--primary), #7c3aed);
+      color: #fff;
+    }
+
+    .summary .total-card .label { color: rgba(255, 255, 255, 0.8); }
+
+    form h2, .list-section h2 { margin: 0 0 16px; font-size: 1.1rem; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr auto;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 1rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .field input:focus,
+    .field select:focus,
+    button:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+    }
+
+    .field.invalid input,
+    .field.invalid select { border-color: var(--danger); }
+
+    .error-text {
+      min-height: 1.2em;
+      margin-top: 4px;
+      font-size: 0.8rem;
+      color: var(--danger);
+    }
+
+    .submit-wrap { padding-top: 22px; }
+
+    button {
+      font-family: inherit;
+      font-size: 1rem;
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 10px 20px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-delete {
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      background: var(--danger-bg);
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    .btn-delete:hover { background: #fee2e2; }
+
+    .form-message {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      min-height: 1.2em;
+    }
+
+    .form-message.error { color: var(--danger); }
+    .form-message.success { color: #059669; }
+
+    .list-section { margin-top: 24px; }
+
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .list-header h2 { margin: 0; }
+
+    .btn-link {
+      background: none;
+      color: var(--muted);
+      text-decoration: underline;
+      font-size: 0.85rem;
+      padding: 4px;
+    }
+
+    table { width: 100%; border-collapse: collapse; }
+
+    th, td {
+      text-align: left;
+      padding: 12px 8px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.95rem;
+    }
+
+    th {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    td.amount, th.amount { text-align: right; font-variant-numeric: tabular-nums; }
+    td.actions, th.actions { text-align: right; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      background: #eef2ff;
+      color: var(--primary-dark);
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 32px 8px;
+    }
+
+    .hidden { display: none; }
+
+    @media (max-width: 700px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .submit-wrap { padding-top: 0; }
+
+      table, thead, tbody, tr, th, td { display: block; }
+      thead { display: none; }
+
+      tr {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        margin-bottom: 12px;
+        padding: 8px;
+      }
+
+      td {
+        border: none;
+        padding: 4px 8px;
+        display: flex;
+        justify-content: space-between;
+        text-align: right;
+      }
+
+      td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        color: var(--muted);
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>💰 Expense Tracker</h1>
+      <p>Track your spending. Data is saved in your browser.</p>
+    </header>
+
+    <section class="summary" aria-label="Summary">
+      <div class="card total-card">
+        <div class="label">Total spent</div>
+        <div class="value" id="total-amount" data-testid="total-amount">₹0.00</div>
+      </div>
+      <div class="card">
+        <div class="label">Expenses</div>
+        <div class="value" id="expense-count" data-testid="expense-count">0</div>
+      </div>
+      <div class="card">
+        <div class="label">Top category</div>
+        <div class="value" id="top-category" data-testid="top-category">—</div>
+      </div>
+    </section>
+
+    <form id="expense-form" class="card" novalidate>
+      <h2>Add expense</h2>
+      <div class="form-grid">
+        <div class="field" id="field-description">
+          <label for="description">Description *</label>
+          <input type="text" id="description" name="description" maxlength="100"
+                 placeholder="e.g. Groceries" autocomplete="off" data-testid="description-input" />
+          <div class="error-text" id="description-error" data-testid="description-error"></div>
+        </div>
+
+        <div class="field" id="field-amount">
+          <label for="amount">Amount (₹) *</label>
+          <input type="number" id="amount" name="amount" step="0.01" min="0"
+                 inputmode="decimal" placeholder="0.00" data-testid="amount-input" />
+          <div class="error-text" id="amount-error" data-testid="amount-error"></div>
+        </div>
+
+        <div class="field" id="field-category">
+          <label for="category">Category *</label>
+          <select id="category" name="category" data-testid="category-select">
+            <option value="">Select…</option>
+            <option value="Food">Food</option>
+            <option value="Transport">Transport</option>
+            <option value="Rent">Rent</option>
+            <option value="Utilities">Utilities</option>
+            <option value="Entertainment">Entertainment</option>
+            <option value="Health">Health</option>
+            <option value="Other">Other</option>
+          </select>
+          <div class="error-text" id="category-error" data-testid="category-error"></div>
+        </div>
+
+        <div class="submit-wrap">
+          <button type="submit" class="btn-primary" data-testid="add-expense-btn">Add</button>
+        </div>
+      </div>
+      <div class="form-message" id="form-message" role="status" aria-live="polite" data-testid="form-message"></div>
+    </form>
+
+    <section class="card list-section" aria-label="Expenses">
+      <div class="list-header">
+        <h2>Expenses</h2>
+        <button type="button" class="btn-link hidden" id="clear-all-btn" data-testid="clear-all-btn">Clear all</button>
+      </div>
+
+      <div id="empty-state" class="empty-state" data-testid="empty-state">
+        No expenses yet. Add your first one above.
+      </div>
+
+      <table id="expense-table" class="hidden" data-testid="expense-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Description</th>
+            <th>Category</th>
+            <th class="amount">Amount</th>
+            <th class="actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="expense-body"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
