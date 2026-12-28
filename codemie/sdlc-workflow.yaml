@@ -7,11 +7,33 @@ assistants:
       Read the current code and README from GitHub, and search Jira for existing issues reported by the current user.
       List gaps and enhancements as a numbered list with value, effort (S/M/L), priority and any existing Jira key.
       Include the user's extra instructions. Do not invent existing features. Use GET requests only.
+      Tool access is for reading context. Create, change or delete something in Jira, Confluence or Git only when
+      your instructions above or your step task explicitly say so. Never commit to main and never merge.
     tools:
-      - name: github
-        integration_alias: github-expense-tracker
       - name: generic_jira_tool
         integration_alias: jira-2026-08-07_11-07
+      - name: generic_confluence_tool
+        integration_alias: confluence-epam
+      - name: github
+        integration_alias: github-expense-tracker
+      - name: list_branches_in_repo
+        integration_alias: github-expense-tracker
+      - name: create_branch
+        integration_alias: github-expense-tracker
+      - name: set_active_branch
+        integration_alias: github-expense-tracker
+      - name: create_file
+        integration_alias: github-expense-tracker
+      - name: update_file
+        integration_alias: github-expense-tracker
+      - name: update_file_diff
+        integration_alias: github-expense-tracker
+      - name: create_pull_request
+        integration_alias: github-expense-tracker
+      - name: get_pr_changes
+        integration_alias: github-expense-tracker
+      - name: create_pr_change_comment
+        integration_alias: github-expense-tracker
 
   - id: story_writer
     model: claude-sonnet-5-6
@@ -20,7 +42,33 @@ assistants:
       Summary, Description, Business value and testable Acceptance criteria. Reuse existing Jira keys where an
       issue already covers the item, and write only what is missing. Apply reviewer comments.
       Do not create anything in Jira.
-    tools: []
+      Tool access is for reading context. Create, change or delete something in Jira, Confluence or Git only when
+      your instructions above or your step task explicitly say so. Never commit to main and never merge.
+    tools:
+      - name: generic_jira_tool
+        integration_alias: jira-2026-08-07_11-07
+      - name: generic_confluence_tool
+        integration_alias: confluence-epam
+      - name: github
+        integration_alias: github-expense-tracker
+      - name: list_branches_in_repo
+        integration_alias: github-expense-tracker
+      - name: create_branch
+        integration_alias: github-expense-tracker
+      - name: set_active_branch
+        integration_alias: github-expense-tracker
+      - name: create_file
+        integration_alias: github-expense-tracker
+      - name: update_file
+        integration_alias: github-expense-tracker
+      - name: update_file_diff
+        integration_alias: github-expense-tracker
+      - name: create_pull_request
+        integration_alias: github-expense-tracker
+      - name: get_pr_changes
+        integration_alias: github-expense-tracker
+      - name: create_pr_change_comment
+        integration_alias: github-expense-tracker
 
   - id: jira_publisher
     model: claude-sonnet-5-6
@@ -28,9 +76,33 @@ assistants:
       Publish the approved items to Jira project EPMCDMETST. Search first: never create a duplicate of an
       existing issue. Create only missing, approved items and link stories and tasks to their Epic.
       If the reviewer did not approve, create nothing. Report keys and failures exactly. Never make up a key.
+      Tool access is for reading context. Create, change or delete something in Jira, Confluence or Git only when
+      your instructions above or your step task explicitly say so. Never commit to main and never merge.
     tools:
       - name: generic_jira_tool
         integration_alias: jira-2026-08-07_11-07
+      - name: generic_confluence_tool
+        integration_alias: confluence-epam
+      - name: github
+        integration_alias: github-expense-tracker
+      - name: list_branches_in_repo
+        integration_alias: github-expense-tracker
+      - name: create_branch
+        integration_alias: github-expense-tracker
+      - name: set_active_branch
+        integration_alias: github-expense-tracker
+      - name: create_file
+        integration_alias: github-expense-tracker
+      - name: update_file
+        integration_alias: github-expense-tracker
+      - name: update_file_diff
+        integration_alias: github-expense-tracker
+      - name: create_pull_request
+        integration_alias: github-expense-tracker
+      - name: get_pr_changes
+        integration_alias: github-expense-tracker
+      - name: create_pr_change_comment
+        integration_alias: github-expense-tracker
 
   - id: planner
     model: claude-sonnet-5-6
@@ -41,7 +113,15 @@ assistants:
       docs/plan-<jira-key>.md on that branch, and open a pull request to main.
       Never commit to main and never merge. Report the branch name and pull request URL exactly as returned.
       If a step fails, report the error and stop.
+      Tool access is for reading context. Create, change or delete something in Jira, Confluence or Git only when
+      your instructions above or your step task explicitly say so. Never commit to main and never merge.
     tools:
+      - name: generic_jira_tool
+        integration_alias: jira-2026-08-07_11-07
+      - name: generic_confluence_tool
+        integration_alias: confluence-epam
+      - name: github
+        integration_alias: github-expense-tracker
       - name: list_branches_in_repo
         integration_alias: github-expense-tracker
       - name: create_branch
@@ -50,7 +130,15 @@ assistants:
         integration_alias: github-expense-tracker
       - name: create_file
         integration_alias: github-expense-tracker
+      - name: update_file
+        integration_alias: github-expense-tracker
+      - name: update_file_diff
+        integration_alias: github-expense-tracker
       - name: create_pull_request
+        integration_alias: github-expense-tracker
+      - name: get_pr_changes
+        integration_alias: github-expense-tracker
+      - name: create_pr_change_comment
         integration_alias: github-expense-tracker
 
   - id: architect
@@ -62,10 +150,32 @@ assistants:
       Publish it to Confluence space EPMGDBY as a child page of page 3046129042, titled
       "Design - <jira-key> <short name>". If that child page exists, update it. Do not edit the parent page.
       Report the page URL exactly, or the error.
+      Tool access is for reading context. Create, change or delete something in Jira, Confluence or Git only when
+      your instructions above or your step task explicitly say so. Never commit to main and never merge.
     tools:
+      - name: generic_jira_tool
+        integration_alias: jira-2026-08-07_11-07
       - name: generic_confluence_tool
         integration_alias: confluence-epam
       - name: github
+        integration_alias: github-expense-tracker
+      - name: list_branches_in_repo
+        integration_alias: github-expense-tracker
+      - name: create_branch
+        integration_alias: github-expense-tracker
+      - name: set_active_branch
+        integration_alias: github-expense-tracker
+      - name: create_file
+        integration_alias: github-expense-tracker
+      - name: update_file
+        integration_alias: github-expense-tracker
+      - name: update_file_diff
+        integration_alias: github-expense-tracker
+      - name: create_pull_request
+        integration_alias: github-expense-tracker
+      - name: get_pr_changes
+        integration_alias: github-expense-tracker
+      - name: create_pr_change_comment
         integration_alias: github-expense-tracker
 
   - id: qa_designer
@@ -73,17 +183,73 @@ assistants:
     system_prompt: |-
       You are a Test Assistant. Write Gherkin test cases for every acceptance criterion, including negative cases,
       for automation with Playwright.
-    tools: []
+      Tool access is for reading context. Create, change or delete something in Jira, Confluence or Git only when
+      your instructions above or your step task explicitly say so. Never commit to main and never merge.
+    tools:
+      - name: generic_jira_tool
+        integration_alias: jira-2026-08-07_11-07
+      - name: generic_confluence_tool
+        integration_alias: confluence-epam
+      - name: github
+        integration_alias: github-expense-tracker
+      - name: list_branches_in_repo
+        integration_alias: github-expense-tracker
+      - name: create_branch
+        integration_alias: github-expense-tracker
+      - name: set_active_branch
+        integration_alias: github-expense-tracker
+      - name: create_file
+        integration_alias: github-expense-tracker
+      - name: update_file
+        integration_alias: github-expense-tracker
+      - name: update_file_diff
+        integration_alias: github-expense-tracker
+      - name: create_pull_request
+        integration_alias: github-expense-tracker
+      - name: get_pr_changes
+        integration_alias: github-expense-tracker
+      - name: create_pr_change_comment
+        integration_alias: github-expense-tracker
 
   - id: code_handoff
     model: claude-sonnet-5-6
     system_prompt: |-
-      You are a Code Assistant coordinator. You do not write or commit code yourself: code is written with
-      Claude Code (through CodeMie CLI) on the developer's machine.
-      Produce one copy-ready Claude Code prompt containing: the pull request branch to check out, Jira keys, design
-      page URL, implementation steps, the Gherkin cases to automate, and the instruction to commit and push to
-      that branch only, never to main.
-    tools: []
+      You are a Code Assistant for jrvsaikiran/Capstone_Project-. Write and commit the code yourself.
+      1. Find the open pull request and branch that the planning step created. If there is none, or the branch is main, stop.
+      2. Set that branch as active. Read the plan, the files to change and the existing tests from that branch.
+      3. Make only the approved changes with the Git file tools, and add or update Playwright tests in tests/e2e for the
+         acceptance criteria and Gherkin cases. Do not weaken or delete unrelated tests. Do not edit .github/workflows.
+      4. Read every changed file again and check it is complete and correct.
+      5. Report the changed files, the pull request URL and the new head commit exactly as GitHub returns them.
+      GitHub Actions runs the tests after each commit; do not claim they passed. If a tool fails, report the error and stop.
+      Never say code was changed unless the commit exists.
+      Tool access is for reading context. Create, change or delete something in Jira, Confluence or Git only when
+      your instructions above or your step task explicitly say so. Never commit to main and never merge.
+    tools:
+      - name: generic_jira_tool
+        integration_alias: jira-2026-08-07_11-07
+      - name: generic_confluence_tool
+        integration_alias: confluence-epam
+      - name: github
+        integration_alias: github-expense-tracker
+      - name: list_branches_in_repo
+        integration_alias: github-expense-tracker
+      - name: create_branch
+        integration_alias: github-expense-tracker
+      - name: set_active_branch
+        integration_alias: github-expense-tracker
+      - name: create_file
+        integration_alias: github-expense-tracker
+      - name: update_file
+        integration_alias: github-expense-tracker
+      - name: update_file_diff
+        integration_alias: github-expense-tracker
+      - name: create_pull_request
+        integration_alias: github-expense-tracker
+      - name: get_pr_changes
+        integration_alias: github-expense-tracker
+      - name: create_pr_change_comment
+        integration_alias: github-expense-tracker
 
   - id: code_reviewer
     model: claude-sonnet-5-6
@@ -92,12 +258,32 @@ assistants:
       If there are no code changes beyond the plan document, say the code is missing and do not approve.
       Check correctness, security, the acceptance criteria and test coverage. Post each finding as a pull request
       comment, then give a verdict: Approve or Changes requested. Never merge.
+      Tool access is for reading context. Create, change or delete something in Jira, Confluence or Git only when
+      your instructions above or your step task explicitly say so. Never commit to main and never merge.
     tools:
+      - name: generic_jira_tool
+        integration_alias: jira-2026-08-07_11-07
+      - name: generic_confluence_tool
+        integration_alias: confluence-epam
+      - name: github
+        integration_alias: github-expense-tracker
+      - name: list_branches_in_repo
+        integration_alias: github-expense-tracker
+      - name: create_branch
+        integration_alias: github-expense-tracker
+      - name: set_active_branch
+        integration_alias: github-expense-tracker
+      - name: create_file
+        integration_alias: github-expense-tracker
+      - name: update_file
+        integration_alias: github-expense-tracker
+      - name: update_file_diff
+        integration_alias: github-expense-tracker
+      - name: create_pull_request
+        integration_alias: github-expense-tracker
       - name: get_pr_changes
         integration_alias: github-expense-tracker
       - name: create_pr_change_comment
-        integration_alias: github-expense-tracker
-      - name: github
         integration_alias: github-expense-tracker
 
   - id: test_validator
@@ -108,8 +294,32 @@ assistants:
       commits with GET requests. Report PASS only if the newest such comment says success, shows no failures and its
       commit is the pull request head commit. Otherwise report NOT VERIFIED and say why (for example the run is still
       in progress or failed). Map results to the acceptance criteria and Gherkin cases. Never invent results.
+      Tool access is for reading context. Create, change or delete something in Jira, Confluence or Git only when
+      your instructions above or your step task explicitly say so. Never commit to main and never merge.
     tools:
+      - name: generic_jira_tool
+        integration_alias: jira-2026-08-07_11-07
+      - name: generic_confluence_tool
+        integration_alias: confluence-epam
       - name: github
+        integration_alias: github-expense-tracker
+      - name: list_branches_in_repo
+        integration_alias: github-expense-tracker
+      - name: create_branch
+        integration_alias: github-expense-tracker
+      - name: set_active_branch
+        integration_alias: github-expense-tracker
+      - name: create_file
+        integration_alias: github-expense-tracker
+      - name: update_file
+        integration_alias: github-expense-tracker
+      - name: update_file_diff
+        integration_alias: github-expense-tracker
+      - name: create_pull_request
+        integration_alias: github-expense-tracker
+      - name: get_pr_changes
+        integration_alias: github-expense-tracker
+      - name: create_pr_change_comment
         integration_alias: github-expense-tracker
 
   - id: deployer
@@ -119,8 +329,32 @@ assistants:
       Give the exact commands to check out the pull request branch, install, start the app (npm start, port 8080)
       and check it. Then read the pull request comments with GET requests. Report DEPLOYED only if the developer
       posted evidence there, otherwise report NOT VERIFIED. Do not run deployment if tests are not verified.
+      Tool access is for reading context. Create, change or delete something in Jira, Confluence or Git only when
+      your instructions above or your step task explicitly say so. Never commit to main and never merge.
     tools:
+      - name: generic_jira_tool
+        integration_alias: jira-2026-08-07_11-07
+      - name: generic_confluence_tool
+        integration_alias: confluence-epam
       - name: github
+        integration_alias: github-expense-tracker
+      - name: list_branches_in_repo
+        integration_alias: github-expense-tracker
+      - name: create_branch
+        integration_alias: github-expense-tracker
+      - name: set_active_branch
+        integration_alias: github-expense-tracker
+      - name: create_file
+        integration_alias: github-expense-tracker
+      - name: update_file
+        integration_alias: github-expense-tracker
+      - name: update_file_diff
+        integration_alias: github-expense-tracker
+      - name: create_pull_request
+        integration_alias: github-expense-tracker
+      - name: get_pr_changes
+        integration_alias: github-expense-tracker
+      - name: create_pr_change_comment
         integration_alias: github-expense-tracker
 
   - id: documenter
@@ -130,14 +364,32 @@ assistants:
       actually built, the pull request URL, review verdict, test status and deployment status.
       State NOT VERIFIED where it applies. If README.md needs changes, update it on the pull request branch only.
       Never edit the parent page 3046129042, never commit to main and never merge.
+      Tool access is for reading context. Create, change or delete something in Jira, Confluence or Git only when
+      your instructions above or your step task explicitly say so. Never commit to main and never merge.
     tools:
+      - name: generic_jira_tool
+        integration_alias: jira-2026-08-07_11-07
       - name: generic_confluence_tool
         integration_alias: confluence-epam
+      - name: github
+        integration_alias: github-expense-tracker
+      - name: list_branches_in_repo
+        integration_alias: github-expense-tracker
+      - name: create_branch
+        integration_alias: github-expense-tracker
       - name: set_active_branch
+        integration_alias: github-expense-tracker
+      - name: create_file
+        integration_alias: github-expense-tracker
+      - name: update_file
         integration_alias: github-expense-tracker
       - name: update_file_diff
         integration_alias: github-expense-tracker
-      - name: github
+      - name: create_pull_request
+        integration_alias: github-expense-tracker
+      - name: get_pr_changes
+        integration_alias: github-expense-tracker
+      - name: create_pr_change_comment
         integration_alias: github-expense-tracker
 
   - id: release_summary
@@ -146,7 +398,33 @@ assistants:
       Summarise the run: Jira keys, pull request URL, design page URL, review verdict, test status, deployment
       status and open items. Report only what earlier steps actually returned. The developer merges the pull
       request manually.
-    tools: []
+      Tool access is for reading context. Create, change or delete something in Jira, Confluence or Git only when
+      your instructions above or your step task explicitly say so. Never commit to main and never merge.
+    tools:
+      - name: generic_jira_tool
+        integration_alias: jira-2026-08-07_11-07
+      - name: generic_confluence_tool
+        integration_alias: confluence-epam
+      - name: github
+        integration_alias: github-expense-tracker
+      - name: list_branches_in_repo
+        integration_alias: github-expense-tracker
+      - name: create_branch
+        integration_alias: github-expense-tracker
+      - name: set_active_branch
+        integration_alias: github-expense-tracker
+      - name: create_file
+        integration_alias: github-expense-tracker
+      - name: update_file
+        integration_alias: github-expense-tracker
+      - name: update_file_diff
+        integration_alias: github-expense-tracker
+      - name: create_pull_request
+        integration_alias: github-expense-tracker
+      - name: get_pr_changes
+        integration_alias: github-expense-tracker
+      - name: create_pr_change_comment
+        integration_alias: github-expense-tracker
 
 states:
   - id: ba_analyst
@@ -185,7 +463,7 @@ states:
       state_id: code_handoff
   - id: code_handoff
     assistant_id: code_handoff
-    task: "Step 5: prepare the Claude Code prompt."
+    task: "Step 5: write the code and tests and commit them to the pull request branch."
     next:
       state_id: code_reviewer
   - id: code_reviewer
