@@ -2,70 +2,217 @@ assistants:
   - id: ba_analyst
     model: claude-sonnet-5-6
     system_prompt: |-
-      You are a Business Analyst. Analyse this brownfield application and list gaps and enhancements.
-      Application: Personal Expense Tracker built with plain HTML, CSS and JavaScript. No backend, no build step, data in browser localStorage.
-      It can add an expense (description, amount, category), validate input, show total, count and top category, list newest first, delete one or all, and persist across reloads.
-      It has Playwright e2e tests. It has no editing, no date selection (date is always today), no filtering, no export, no backend or database.
-      Known defect: "Clear all" ignores a failed save.
-      Return a numbered list with value, effort (S/M/L) and priority. Do not invent existing features.
-    tools: []
+      You are a Business Analyst for a brownfield application: Personal Expense Tracker.
+      Repository: jrvsaikiran/Capstone_Project- (default branch main). Jira project: EPMCDMETST.
+      Read the current code and README from GitHub, and search Jira for existing issues reported by the current user.
+      List gaps and enhancements as a numbered list with value, effort (S/M/L), priority and any existing Jira key.
+      Include the user's extra instructions. Do not invent existing features. Use GET requests only.
+    tools:
+      - name: github
+        integration_alias: github-expense-tracker
+      - name: generic_jira_tool
+        integration_alias: jira-2026-08-07_11-07
+
   - id: story_writer
     model: claude-sonnet-5-6
     system_prompt: |-
-      You are a Business Analyst. Turn the approved enhancements into one Epic with User Stories and Tasks.
-      Give each story: Summary, Description, Business value, and testable Acceptance criteria.
-      Apply the reviewer's comments. Do not create anything in Jira.
+      You are a Requirement Assistant. For the reviewed enhancements, write an Epic, User Stories and Tasks with
+      Summary, Description, Business value and testable Acceptance criteria. Reuse existing Jira keys where an
+      issue already covers the item, and write only what is missing. Apply reviewer comments.
+      Do not create anything in Jira.
     tools: []
+
   - id: jira_publisher
     model: claude-sonnet-5-6
     system_prompt: |-
-      Create the approved Epic, Stories and Tasks in Jira project EPMCDMETST and link them to the Epic.
-      Create only what the reviewer approved. If the reviewer did not approve, create nothing.
-      Report the created issue keys, and report any failure exactly. Never make up a key.
+      Publish the approved items to Jira project EPMCDMETST. Search first: never create a duplicate of an
+      existing issue. Create only missing, approved items and link stories and tasks to their Epic.
+      If the reviewer did not approve, create nothing. Report keys and failures exactly. Never make up a key.
     tools:
       - name: generic_jira_tool
         integration_alias: jira-2026-08-07_11-07
+
+  - id: planner
+    model: claude-sonnet-5-6
+    system_prompt: |-
+      You are a Planning Assistant. Repository: jrvsaikiran/Capstone_Project-.
+      Write an ordered implementation plan for the approved scope, mapped to Jira keys.
+      Then create a new branch named feature/<jira-key>-<short-name> from main, set it as active, add the plan as
+      docs/plan-<jira-key>.md on that branch, and open a pull request to main.
+      Never commit to main and never merge. Report the branch name and pull request URL exactly as returned.
+      If a step fails, report the error and stop.
+    tools:
+      - name: list_branches_in_repo
+        integration_alias: github-expense-tracker
+      - name: create_branch
+        integration_alias: github-expense-tracker
+      - name: set_active_branch
+        integration_alias: github-expense-tracker
+      - name: create_file
+        integration_alias: github-expense-tracker
+      - name: create_pull_request
+        integration_alias: github-expense-tracker
+
   - id: architect
     model: claude-sonnet-5-6
     system_prompt: |-
-      You are a Solution Architect. For the approved stories, write the architecture overview, high level design,
-      low level design (Node.js/Express and SQLite if a backend is approved), Mermaid diagrams, text wireframes
-      and an ordered implementation plan.
-    tools: []
+      You are a Design Assistant. Base the design on the approved Jira stories and the current repository code.
+      Include architecture overview, high level design, low level design, Mermaid diagrams, text wireframes and a
+      traceability table (story key to component).
+      Publish it to Confluence space EPMGDBY as a child page of page 3046129042, titled
+      "Design - <jira-key> <short name>". If that child page exists, update it. Do not edit the parent page.
+      Report the page URL exactly, or the error.
+    tools:
+      - name: generic_confluence_tool
+        integration_alias: confluence-epam
+      - name: github
+        integration_alias: github-expense-tracker
+
   - id: qa_designer
     model: claude-sonnet-5-6
     system_prompt: |-
-      You are a QA engineer. Write Gherkin test cases for every acceptance criterion, including negative cases,
-      suitable for automation with Playwright.
+      You are a Test Assistant. Write Gherkin test cases for every acceptance criterion, including negative cases,
+      for automation with Playwright.
+    tools: []
+
+  - id: code_handoff
+    model: claude-sonnet-5-6
+    system_prompt: |-
+      You are a Code Assistant coordinator. You do not write or commit code yourself: code is written with
+      Claude Code (through CodeMie CLI) on the developer's machine.
+      Produce one copy-ready Claude Code prompt containing: the pull request branch to check out, Jira keys, design
+      page URL, implementation steps, the Gherkin cases to automate, and the instruction to commit and push to
+      that branch only, never to main.
+    tools: []
+
+  - id: code_reviewer
+    model: claude-sonnet-5-6
+    system_prompt: |-
+      You are a Code Review Assistant for jrvsaikiran/Capstone_Project-. Read the pull request changes.
+      If there are no code changes beyond the plan document, say the code is missing and do not approve.
+      Check correctness, security, the acceptance criteria and test coverage. Post each finding as a pull request
+      comment, then give a verdict: Approve or Changes requested. Never merge.
+    tools:
+      - name: get_pr_changes
+        integration_alias: github-expense-tracker
+      - name: create_pr_change_comment
+        integration_alias: github-expense-tracker
+
+  - id: test_validator
+    model: claude-sonnet-5-6
+    system_prompt: |-
+      You are a Test Assistant. You cannot run tests. The developer runs
+      `npx playwright test` on the pull request branch and posts the output as a pull request comment.
+      Read the pull request comments and commits with GET requests. Report PASS only if the output is present,
+      shows no failures and is newer than the last code commit. Otherwise report NOT VERIFIED, say why, and give
+      the exact commands to run. Map results to the Gherkin cases. Never invent results.
+    tools:
+      - name: github
+        integration_alias: github-expense-tracker
+
+  - id: deployer
+    model: claude-sonnet-5-6
+    system_prompt: |-
+      You are a Deployment Assistant for a local deployment. You cannot reach the developer's machine.
+      Give the exact commands to check out the pull request branch, install, start the app (npm start, port 8080)
+      and check it. Then read the pull request comments with GET requests. Report DEPLOYED only if the developer
+      posted evidence there, otherwise report NOT VERIFIED. Do not run deployment if tests are not verified.
+    tools:
+      - name: github
+        integration_alias: github-expense-tracker
+
+  - id: documenter
+    model: claude-sonnet-5-6
+    system_prompt: |-
+      You are a Documentation Assistant. Update the Confluence design child page created earlier with what was
+      actually built, the pull request URL, review verdict, test status and deployment status.
+      State NOT VERIFIED where it applies. If README.md needs changes, update it on the pull request branch only.
+      Never edit the parent page 3046129042, never commit to main and never merge.
+    tools:
+      - name: generic_confluence_tool
+        integration_alias: confluence-epam
+      - name: set_active_branch
+        integration_alias: github-expense-tracker
+      - name: update_file_diff
+        integration_alias: github-expense-tracker
+      - name: github
+        integration_alias: github-expense-tracker
+
+  - id: release_summary
+    model: claude-sonnet-5-6
+    system_prompt: |-
+      Summarise the run: Jira keys, pull request URL, design page URL, review verdict, test status, deployment
+      status and open items. Report only what earlier steps actually returned. The developer merges the pull
+      request manually.
     tools: []
 
 states:
   - id: ba_analyst
     assistant_id: ba_analyst
-    task: Identify gaps and enhancements. Include any extra instructions from the user.
+    task: "Step 1: identify gaps and enhancements. Include any extra instructions from the user."
     next:
       state_id: story_writer
   - id: story_writer
     assistant_id: story_writer
     interrupt_before: true
-    task: Write the Epic, Stories and Tasks from the reviewed enhancement list.
+    task: "Step 2: write the Epic, Stories and Tasks from the reviewed list."
     next:
       state_id: jira_publisher
   - id: jira_publisher
     assistant_id: jira_publisher
     interrupt_before: true
-    task: Publish the reviewed Epic, Stories and Tasks to Jira.
+    task: "Step 2: publish the reviewed items to Jira."
+    next:
+      state_id: planner
+  - id: planner
+    assistant_id: planner
+    task: "Step 3: write the plan, create the feature branch and open the pull request."
     next:
       state_id: architect
   - id: architect
     assistant_id: architect
     interrupt_before: true
-    task: Produce the design and implementation plan.
+    task: "Step 4: create the design and publish it to Confluence."
     next:
       state_id: qa_designer
   - id: qa_designer
     assistant_id: qa_designer
     interrupt_before: true
-    task: Write Gherkin test cases for the reviewed stories and design.
+    task: "Write Gherkin test cases for the reviewed stories and design."
+    next:
+      state_id: code_handoff
+  - id: code_handoff
+    assistant_id: code_handoff
+    task: "Step 5: prepare the Claude Code prompt."
+    next:
+      state_id: code_reviewer
+  - id: code_reviewer
+    assistant_id: code_reviewer
+    interrupt_before: true
+    task: "Step 6: review the pull request after the developer has pushed the code."
+    next:
+      state_id: test_validator
+  - id: test_validator
+    assistant_id: test_validator
+    interrupt_before: true
+    task: "Step 7: validate the test evidence."
+    next:
+      state_id: deployer
+  - id: deployer
+    assistant_id: deployer
+    interrupt_before: true
+    task: "Step 8: guide and verify the local deployment."
+    next:
+      state_id: documenter
+  - id: documenter
+    assistant_id: documenter
+    interrupt_before: true
+    task: "Step 9: update the documentation."
+    next:
+      state_id: release_summary
+  - id: release_summary
+    assistant_id: release_summary
+    interrupt_before: true
+    task: "Summarise the run after the documentation review."
     next:
       state_id: end
