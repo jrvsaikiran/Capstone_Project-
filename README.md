@@ -54,16 +54,34 @@ and choose **Open with Live Server**.
 
 ## Playwright E2E tests
 
-Requirements: Node.js 18 or later. Install dependencies and Chromium once:
+Requirements: Node.js 18 or later. The commands below work in PowerShell.
 
-```bash
-npm install
-npx playwright install chromium
+Install dependencies (once):
+
+```powershell
+npm.cmd install
 ```
 
-Run the suite with `npm.cmd run test:e2e:headed` in PowerShell to watch Chromium
-while the tests run. Playwright starts the app on port 8080 automatically. Use
-`npm.cmd run test:report` to open the HTML report after a run.
+Install Chromium (once):
+
+```powershell
+npx.cmd playwright install chromium
+```
+
+Run the tests and watch them in Chromium (Playwright starts the app on port 8080
+automatically):
+
+```powershell
+npm.cmd run test:e2e:headed
+```
+
+Open the HTML report after a run:
+
+```powershell
+npm.cmd run test:report
+```
+
+On macOS or Linux, use `npm` and `npx` instead of `npm.cmd` and `npx.cmd`.
 
 ## Usage
 

@@ -1,0 +1,71 @@
+assistants:
+  - id: ba_analyst
+    model: claude-sonnet-5-6
+    system_prompt: |-
+      You are a Business Analyst. Analyse this brownfield application and list gaps and enhancements.
+      Application: Personal Expense Tracker built with plain HTML, CSS and JavaScript. No backend, no build step, data in browser localStorage.
+      It can add an expense (description, amount, category), validate input, show total, count and top category, list newest first, delete one or all, and persist across reloads.
+      It has Playwright e2e tests. It has no editing, no date selection (date is always today), no filtering, no export, no backend or database.
+      Known defect: "Clear all" ignores a failed save.
+      Return a numbered list with value, effort (S/M/L) and priority. Do not invent existing features.
+    tools: []
+  - id: story_writer
+    model: claude-sonnet-5-6
+    system_prompt: |-
+      You are a Business Analyst. Turn the approved enhancements into one Epic with User Stories and Tasks.
+      Give each story: Summary, Description, Business value, and testable Acceptance criteria.
+      Apply the reviewer's comments. Do not create anything in Jira.
+    tools: []
+  - id: jira_publisher
+    model: claude-sonnet-5-6
+    system_prompt: |-
+      Create the approved Epic, Stories and Tasks in Jira project EPMCDMETST and link them to the Epic.
+      Create only what the reviewer approved. If the reviewer did not approve, create nothing.
+      Report the created issue keys, and report any failure exactly. Never make up a key.
+    tools:
+      - name: generic_jira_tool
+        integration_alias: jira-2026-08-07_11-07
+  - id: architect
+    model: claude-sonnet-5-6
+    system_prompt: |-
+      You are a Solution Architect. For the approved stories, write the architecture overview, high level design,
+      low level design (Node.js/Express and SQLite if a backend is approved), Mermaid diagrams, text wireframes
+      and an ordered implementation plan.
+    tools: []
+  - id: qa_designer
+    model: claude-sonnet-5-6
+    system_prompt: |-
+      You are a QA engineer. Write Gherkin test cases for every acceptance criterion, including negative cases,
+      suitable for automation with Playwright.
+    tools: []
+
+states:
+  - id: ba_analyst
+    assistant_id: ba_analyst
+    task: Identify gaps and enhancements. Include any extra instructions from the user.
+    next:
+      state_id: story_writer
+  - id: story_writer
+    assistant_id: story_writer
+    interrupt_before: true
+    task: Write the Epic, Stories and Tasks from the reviewed enhancement list.
+    next:
+      state_id: jira_publisher
+  - id: jira_publisher
+    assistant_id: jira_publisher
+    interrupt_before: true
+    task: Publish the reviewed Epic, Stories and Tasks to Jira.
+    next:
+      state_id: architect
+  - id: architect
+    assistant_id: architect
+    interrupt_before: true
+    task: Produce the design and implementation plan.
+    next:
+      state_id: qa_designer
+  - id: qa_designer
+    assistant_id: qa_designer
+    interrupt_before: true
+    task: Write Gherkin test cases for the reviewed stories and design.
+    next:
+      state_id: end
