@@ -8,7 +8,6 @@ const GREEN_DARK = 'rgb(22, 101, 52)';  // #166534
 const BADGE_BG = 'rgb(240, 253, 244)';  // #f0fdf4
 const DANGER = 'rgb(220, 38, 38)';
 const ORANGES = ['rgb(194, 65, 12)', 'rgb(154, 52, 18)', 'rgb(255, 247, 237)'];
-const STORAGE_KEY = 'expenseTracker.expenses.v1';
 const CATEGORIES = ['Food', 'Transport', 'Rent', 'Utilities', 'Entertainment', 'Health', 'Other'];
 
 test.beforeEach(async ({ page }) => {
@@ -122,45 +121,4 @@ test('page, success, error and delete colours are unchanged', async ({ page }) =
   await expect(deleteButton).toHaveCSS('background-color', 'rgb(254, 242, 242)');
   await deleteButton.hover();
   await expect(deleteButton).toHaveCSS('background-color', 'rgb(254, 226, 226)');
-});
-
-test('previously saved data loads without being rewritten', async ({ page }) => {
-  const saved = JSON.stringify([
-    { id: 'old-1', description: 'Old rent', amountMinor: 800000, category: 'Rent', date: '2026-01-15' }
-  ]);
-  await page.evaluate(([key, value]) => localStorage.setItem(key, value), [STORAGE_KEY, saved]);
-  await page.reload();
-
-  await expect(page.locator('.badge')).toHaveText('Rent');
-  await expect(page.getByTestId('total-amount')).toHaveText('₹8,000.00');
-  expect(await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)).toBe(saved);
-});
-
-for (const { answer, count } of [{ answer: 'accept', count: '0' }, { answer: 'dismiss', count: '1' }]) {
-  test(`Clear all respects the confirmation: ${answer}`, async ({ page }) => {
-    await addExpense(page);
-    page.once('dialog', (dialog) => dialog[answer]());
-    await page.getByTestId('clear-all-btn').click();
-    await expect(page.getByTestId('expense-count')).toHaveText(count);
-
-    await page.reload();
-    await expect(page.getByTestId('expense-count')).toHaveText(count);
-  });
-}
-
-test('a failed save does not add the expense', async ({ page }) => {
-  await page.evaluate(() => {
-    Storage.prototype.setItem = () => { throw new Error('quota exceeded'); };
-  });
-  await addExpense(page);
-
-  await expect(page.getByTestId('form-message')).toHaveText(
-    'Could not save data. Browser storage may be full or disabled.');
-  await expect(page.getByTestId('expense-count')).toHaveText('0');
-});
-
-test('unreadable saved data does not break the page', async ({ page }) => {
-  await page.evaluate((key) => localStorage.setItem(key, 'not json'), STORAGE_KEY);
-  await page.reload();
-  await expect(page.getByTestId('empty-state')).toBeVisible();
 });

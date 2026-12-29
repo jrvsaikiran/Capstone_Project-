@@ -1,5 +1,7 @@
 const { test, expect } = require('@playwright/test');
 
+const STORAGE_KEY = 'expenseTracker.expenses.v1';
+
 const parseMoney = (text) => Number(text.replace(/[^0-9.-]/g, ''));
 
 async function addExpense(page, { description, amount, category }) {
@@ -158,4 +160,45 @@ test('expenses persist after a page reload', async ({ page }) => {
 
   await expect(rowFor(page, 'Persist me')).toHaveCount(1);
   await expect(page.getByTestId('total-amount')).toHaveText('₹99.99');
+});
+
+test('previously saved data loads without being rewritten', async ({ page }) => {
+  const saved = JSON.stringify([
+    { id: 'old-1', description: 'Old rent', amountMinor: 800000, category: 'Rent', date: '2026-01-15' }
+  ]);
+  await page.evaluate(([key, value]) => localStorage.setItem(key, value), [STORAGE_KEY, saved]);
+  await page.reload();
+
+  await expect(page.locator('.badge')).toHaveText('Rent');
+  await expect(page.getByTestId('total-amount')).toHaveText('₹8,000.00');
+  expect(await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)).toBe(saved);
+});
+
+for (const { answer, count } of [{ answer: 'accept', count: '0' }, { answer: 'dismiss', count: '1' }]) {
+  test(`Clear all respects the confirmation: ${answer}`, async ({ page }) => {
+    await addExpense(page, { description: 'Groceries', amount: '450', category: 'Food' });
+    page.once('dialog', (dialog) => dialog[answer]());
+    await page.getByTestId('clear-all-btn').click();
+    await expect(page.getByTestId('expense-count')).toHaveText(count);
+
+    await page.reload();
+    await expect(page.getByTestId('expense-count')).toHaveText(count);
+  });
+}
+
+test('a failed save does not add the expense', async ({ page }) => {
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => { throw new Error('quota exceeded'); };
+  });
+  await addExpense(page, { description: 'Groceries', amount: '450', category: 'Food' });
+
+  await expect(page.getByTestId('form-message')).toHaveText(
+    'Could not save data. Browser storage may be full or disabled.');
+  await expect(page.getByTestId('expense-count')).toHaveText('0');
+});
+
+test('unreadable saved data does not break the page', async ({ page }) => {
+  await page.evaluate((key) => localStorage.setItem(key, 'not json'), STORAGE_KEY);
+  await page.reload();
+  await expect(page.getByTestId('empty-state')).toBeVisible();
 });

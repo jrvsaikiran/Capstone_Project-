@@ -25,7 +25,8 @@ expense-tracker/
 ├── playwright.config.js
 ├── tests/
 │   └── e2e/
-│       └── expense.spec.js
+│       ├── expense.spec.js      # Features and saved data
+│       └── green-theme.spec.js  # Colour theme
 └── README.md
 ```
 
